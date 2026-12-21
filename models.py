@@ -1,7 +1,6 @@
 """
 Database table for orders.
 SQLAlchemy turns this Python class into a SQL table for you
-(the same table works on SQLite and MySQL).
 """
 import secrets
 from datetime import datetime, date
@@ -10,12 +9,12 @@ from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
 
-# The order goes through these stages, in this order:
+                                    # The order goes through these stages, in this order:
 PENDING_PAYMENT = "pending_payment"  # uploaded, waiting for UPI payment
 IN_QUEUE = "in_queue"                # shopkeeper confirmed payment
 PRINTING = "printing"
 READY = "ready"                      # student can come and collect
-COLLECTED = "collected"              # done; file is deleted
+COLLECTED = "collected"                # done; file is deleted
 
 STATUS_LABELS = {
     PENDING_PAYMENT: "Waiting for payment",
