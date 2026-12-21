@@ -7,12 +7,10 @@ import os
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# --- Flask / database -------------------------------------------------------
+# --- Flask / database 
 SECRET_KEY = os.environ.get("PRINTQ_SECRET_KEY", "change-me-to-something-random")
 
-# Default: a SQLite file (works with zero setup).
-# To use MySQL, set DATABASE_URL like:
-#   mysql+pymysql://root:yourpassword@localhost/printq
+
 SQLALCHEMY_DATABASE_URI = os.environ.get(
     "DATABASE_URL", "sqlite:///" + os.path.join(BASE_DIR, "printq.db")
 )
@@ -20,12 +18,12 @@ SQLALCHEMY_DATABASE_URI = os.environ.get(
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
 MAX_CONTENT_LENGTH = 20 * 1024 * 1024  # 20 MB max per upload
 
-# --- Shop details -----------------------------------------------------------
+#  Shop details 
 SHOP_NAME = os.environ.get("PRINTQ_SHOP_NAME", "Campus Xerox")
 SHOP_UPI_ID = os.environ.get("PRINTQ_UPI_ID", "shopkeeper@upi")  # the shop's real UPI ID
 SHOP_PASSWORD = os.environ.get("PRINTQ_SHOP_PASSWORD", "shop123")  # dashboard login
 
-# --- Prices (in rupees) -----------------------------------------------------
+#  Prices (in rupees) 
 PRICE_PER_PAGE = {
     "bw": 2.0,      # black & white, per page
     "color": 10.0,  # colour, per page
