@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Shop login{% endblock %}
+{% block content %}
+<h1>Shop login</h1>
+<form method="post" class="card narrow">
+  <label>Password
+    <input type="password" name="password" required autofocus>
+  </label>
+  <button type="submit">Log in</button>
+</form>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Price list{% endblock %}
+{% block content %}
+<h1>Price list</h1>
+<p class="muted">Final price is calculated automatically when you upload your PDF.</p>
+<div class="card">
+  {% include "_price_menu.html" %}
+</div>
+<a class="button" href="{{ url_for('new_order') }}">Start a print order</a>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Token {{ order.token }}{% endblock %}
+{% block head %}
+  {# Fallback for browsers with JavaScript turned off: reload every 15 seconds #}
+  <noscript><meta http-equiv="refresh" content="15"></noscript>
+{% endblock %}
+{% block content %}
+{% set steps = ['Payment', 'In queue', 'Printing', 'Ready'] %}
+
+<div id="tracker" class="card center"
+     data-api="{{ url_for('order_api', code=order.code) }}"
+     data-status="{{ order.status }}" data-token="{{ order.token }}">
+  <p class="muted">Your token</p>
+  <div class="token">{{ order.token }}</div>
+  <div id="status-pill" class="status status-{{ order.status }}">{{ order.status_label }}</div>
+
+  {# Progress bar: each step lights up as the shop moves the order along #}
+  <ol class="stepper" id="stepper">
+    {% for s in steps %}
+      <li data-step="{{ loop.index0 }}">
+        <span class="dot">{{ loop.index }}</span>
+        <span class="step-label">{{ s }}</span>
+      </li>
+    {% endfor %}
+  </ol>
+
+  <p id="queue-info" class="queue-info"></p>
+
+  <p class="live muted small"><span class="live-dot"></span> Live: updates automatically</p>
+  <button id="notify-btn" type="button" class="button secondary small-btn">🔔 Alert me when it's ready</button>
+  <p id="notify-msg" class="muted small"></p>
+</div>
+
+{# Shown only while waiting for payment #}
+<div class="card center" data-show-when="pending_payment">
+  <h2>Pay ₹{{ order.price }}</h2>
+  <a class="button" href="{{ upi_link }}">Pay with UPI app</a>
+  <p class="muted small">On a laptop? Scan this with your phone:</p>
+  <div class="qr">{{ qr|safe }}</div>
+  <p class="muted small">UPI ID: <b>{{ upi_id }}</b> · Add your token number in the payment note</p>
+</div>
+
+{# Shown when the shop marks it ready #}
+<div class="card center ready-box" data-show-when="ready">
+  <h2>Your prints are ready! 🎉</h2>
+  <p>Go to the counter and tell them token <b>{{ order.token }}</b>.</p>
+</div>
+
+<div class="card center" data-show-when="collected">
+  <h2>Collected ✅</h2>
+  <p class="muted">Thanks! Your file has been deleted from the shop's system.</p>
+  <a class="button" href="{{ url_for('new_order') }}">New order</a>
+</div>
+
+<div class="card">
+  <h3>Order details</h3>
+  <table class="details">
+    <tr><td>File</td><td>{{ order.original_filename }}</td></tr>
+    <tr><td>Pages</td><td>{{ order.pages }}</td></tr>
+    <tr><td>Copies</td><td>{{ order.copies }}</td></tr>
+    <tr><td>Print</td><td>{{ 'Colour' if order.color else 'Black & white' }}, {{ 'double' if order.double_sided else 'single' }}-sided</td></tr>
+    <tr><td>Binding</td><td>{{ order.binding|capitalize }}</td></tr>
+    {% if order.notes %}<tr><td>Note</td><td>{{ order.notes }}</td></tr>{% endif %}
+    <tr><td>Total</td><td><b>₹{{ order.price }}</b></td></tr>
+  </table>
+</div>
+
+<script src="{{ url_for('static', filename='tracker.js') }}"></script>
+<script>
+  // Fill in the page straight away using the status the server already gave us
+  PrintQTracker.start({
+    status: "{{ order.status }}",
+    label: "{{ order.status_label }}",
+    step: {{ order.to_tracker_json().step }},
+    orders_ahead: {{ order.orders_ahead }}
+  });
+</script>
+{% endblock %}

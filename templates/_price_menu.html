@@ -1,0 +1,29 @@
+{# Reusable price menu. Included in the upload-page aside and on /prices #}
+<div class="menu">
+  <h3>🖨️ Printing <span class="muted small">per page</span></h3>
+  <ul>
+    {% for item, price in menu.printing %}
+      <li><span>{{ item }}</span><b>{{ price|rupees }}</b></li>
+    {% endfor %}
+  </ul>
+
+  {% if menu.binding %}
+  <h3>📎 Binding <span class="muted small">per copy</span></h3>
+  <ul>
+    {% for item, price in menu.binding %}
+      <li><span>{{ item }}</span><b>{{ price|rupees }}</b></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if menu.extras %}
+  <h3>✨ At the counter</h3>
+  <ul>
+    {% for item, price, unit in menu.extras %}
+      <li><span>{{ item }} <em class="muted small">{{ unit }}</em></span><b>{{ price|rupees }}</b></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <p class="example small">Example: 10-page notes, B/W, single-sided, stapled = <b>₹{{ menu.example }}</b></p>
+</div>

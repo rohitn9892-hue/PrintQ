@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}New print order{% endblock %}
+{% block content %}
+<h1>Send a print order</h1>
+<p class="muted">Upload your PDF, pay by UPI, and collect it with your token number. No WhatsApp needed.</p>
+
+<div class="order-layout">
+<form method="post" enctype="multipart/form-data" class="card">
+  <label>Your name
+    <input name="name" required maxlength="80" placeholder="Rohit">
+  </label>
+
+  <label>Phone number
+    <input name="phone" required pattern="[0-9]{10}" inputmode="numeric" maxlength="10" placeholder="10 digits">
+  </label>
+
+  <label>PDF file
+    <input type="file" name="pdf" accept="application/pdf" required>
+  </label>
+
+  <div class="row">
+    <label>Colour
+      <select name="color">
+        <option value="bw">Black &amp; white ({{ prices.bw|rupees }}/page)</option>
+        <option value="color">Colour ({{ prices.color|rupees }}/page)</option>
+      </select>
+    </label>
+    <label>Sides
+      <select name="sides">
+        <option value="single">Single-sided</option>
+        <option value="double">Double-sided</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="row">
+    <label>Copies
+      <input type="number" name="copies" value="1" min="1" max="100" required>
+    </label>
+    <label>Binding
+      <select name="binding">
+        {% for option, cost in binding_prices.items() %}
+          <option value="{{ option }}">{{ option|capitalize }}{% if cost %} (+₹{{ cost }}){% endif %}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <label>Note for the shop (optional)
+    <input name="notes" maxlength="300" placeholder="e.g. print only pages 1-10">
+  </label>
+
+  <button type="submit">Upload &amp; see price</button>
+</form>
+
+<aside class="card price-aside">
+  <h2>Price menu</h2>
+  {% include "_price_menu.html" %}
+</aside>
+</div>
+{% endblock %}

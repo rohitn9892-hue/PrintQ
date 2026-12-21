@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Shop dashboard{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="20">{% endblock %}
+{% block content %}
+<div class="dash-head">
+  <h1>Print queue</h1>
+  <div class="dash-links">
+    <a href="{{ url_for('board') }}" target="_blank" class="button secondary small-btn">📺 Open pickup board</a>
+    <a href="{{ url_for('shop_logout') }}" class="muted">Log out</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div><b>{{ stats.active }}</b><span>in queue</span></div>
+  <div><b>{{ stats.collected_today }}</b><span>done today</span></div>
+  <div><b>{{ stats.pages_today }}</b><span>pages today</span></div>
+  <div><b>₹{{ stats.earned_today }}</b><span>earned today</span></div>
+</div>
+
+{% if not orders %}
+  <div class="card center muted">No orders right now. ☕</div>
+{% endif %}
+
+{% for o in orders %}
+<div class="card order status-border-{{ o.status }}">
+  <div class="order-top">
+    <span class="token-small">#{{ o.token }}</span>
+    <span class="status status-{{ o.status }}">{{ o.status_label }}</span>
+    <span class="price">₹{{ o.price }}</span>
+  </div>
+  <div class="order-body">
+    <div><b>{{ o.student_name }}</b> · {{ o.phone }}</div>
+    <div>{{ o.original_filename }}: {{ o.pages }} pages × {{ o.copies }} cop{{ "y" if o.copies == 1 else "ies" }}</div>
+    <div>{{ 'COLOUR' if o.color else 'B/W' }} · {{ 'Double' if o.double_sided else 'Single' }}-sided · Binding: {{ o.binding }}</div>
+    {% if o.notes %}<div class="note">📝 {{ o.notes }}</div>{% endif %}
+    <div class="muted small">{{ o.created_at.strftime('%d %b, %I:%M %p') }}</div>
+  </div>
+  <div class="order-actions">
+    <a class="button secondary" href="{{ url_for('open_file', order_id=o.id) }}" target="_blank">Open PDF</a>
+    {% if o.next_action %}
+    <form method="post" action="{{ url_for('advance_order', order_id=o.id) }}">
+      <button type="submit">{{ o.next_action[1] }}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pickup board · {{ shop_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="board-body">
+  {# Open this on a TV or spare laptop at the counter. It updates by itself. #}
+  <header class="board-head">
+    <div class="brand">Print<span>Q</span> · {{ shop_name }}</div>
+    <div id="clock"></div>
+  </header>
+
+  <section class="board-ready">
+    <h1>✅ Ready for pickup</h1>
+    <div id="ready" class="board-tokens">
+      {% for t in data.ready %}<span>{{ t }}</span>{% endfor %}
+    </div>
+    <p id="ready-empty" class="board-empty" {% if data.ready %}hidden{% endif %}>No orders waiting for pickup</p>
+  </section>
+
+  <section class="board-lower">
+    <div>
+      <h2>🖨️ Printing now</h2>
+      <div id="printing" class="board-tokens small-tokens">
+        {% for t in data.printing %}<span>{{ t }}</span>{% endfor %}
+      </div>
+    </div>
+    <div>
+      <h2>⏳ In queue</h2>
+      <div id="queue" class="board-tokens small-tokens">
+        {% for t in data.queue %}<span>{{ t }}</span>{% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function fill(id, tokens) {
+      const el = document.getElementById(id);
+      const html = tokens.map(t => `<span>${t}</span>`).join("");
+      if (el.innerHTML !== html) el.innerHTML = html;   // only redraw when something changed (no flicker)
+    }
+    async function refresh() {
+      try {
+        const data = await (await fetch("{{ url_for('board_api') }}", {cache: "no-store"})).json();
+        fill("ready", data.ready);
+        fill("printing", data.printing);
+        fill("queue", data.queue);
+        document.getElementById("ready-empty").hidden = data.ready.length > 0;
+      } catch (e) { /* try again next time */ }
+    }
+    function tick() {
+      document.getElementById("clock").textContent =
+        new Date().toLocaleTimeString("en-IN", {hour: "2-digit", minute: "2-digit"});
+    }
+    tick(); setInterval(tick, 10000);
+    setInterval(refresh, 4000);
+  </script>
+</body>
+</html>
