@@ -4,7 +4,7 @@ PrintQ - a print queue for a campus xerox shop.
 Students:  upload a PDF -> see the price -> pay by UPI -> get a token -> track status
 Shopkeeper: log in -> see the live queue -> open the file -> move the order along
 
-Run it with:  python app.py   then open http://127.0.0.1:5000
+Run it with:  python app.py   then open http://......
 """
 import os
 import uuid
@@ -32,7 +32,7 @@ with app.app_context():
     db.create_all()  # creates the tables the first time you run the app
 
 
-# ---------------------------------------------------------------- helpers
+
 
 def count_pdf_pages(path):
     """Return the number of pages, or None if the file isn't a readable PDF."""
@@ -105,7 +105,7 @@ def add_shop_name():
     return {"shop_name": config.SHOP_NAME}
 
 
-# ---------------------------------------------------------------- student side
+#  student side
 
 @app.route("/", methods=["GET", "POST"])
 def new_order():
@@ -188,7 +188,7 @@ def order_status(code):
                            qr=qr_svg(link), upi_id=config.SHOP_UPI_ID)
 
 
-# ---------------------------------------------------------------- live tracking
+#live tracking
 
 @app.route("/api/order/<code>")
 def order_api(code):
@@ -218,7 +218,7 @@ def board_api():
     return jsonify(board_data())
 
 
-# ---------------------------------------------------------------- shopkeeper side
+#shopkeeper side
 
 @app.route("/shop/login", methods=["GET", "POST"])
 def shop_login():
